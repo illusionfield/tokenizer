@@ -1,6 +1,6 @@
-github.com/dlclark/regexp2/v2 v2.5.1 h1:E5Ug7Dh264W1ymdySmiHNcDG7fmsR307APCE5R07a20=
-github.com/dlclark/regexp2/v2 v2.5.1/go.mod h1:avUrQvPaLz2DrFNHJF0taWAFFX2C1GMSSoeiqFjcBmU=
-github.com/dlclark/regexp2cg v0.9.1 h1:6BHxZc40dYIgDrEr5bhQOI/t368Mz+VpNPGPfLrgwVQ=
-github.com/dlclark/regexp2cg v0.9.1/go.mod h1:CXONtgk6EyKrffWWE7YkDzKADkH3LgIejfKaGzj8OG8=
+github.com/dlclark/regexp2/v2 v2.14.0 h1:aNc0ATkJdvROJjOLZmGUZMQQVgP9sMvdnlRdMICP2Ug=
+github.com/dlclark/regexp2/v2 v2.14.0/go.mod h1:avUrQvPaLz2DrFNHJF0taWAFFX2C1GMSSoeiqFjcBmU=
+github.com/dlclark/regexp2cg v0.23.0 h1:f77hiAff0Sco3VsLwnzgnDOUPgnZiwVOPmg5EIZD7Ww=
+github.com/dlclark/regexp2cg v0.23.0/go.mod h1:hwjgFfJwFfFOMo3xf1UFBv18mBAjqHTOiBUtkqByOz4=
 github.com/pkg/errors v0.9.1 h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
 github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINEl0=

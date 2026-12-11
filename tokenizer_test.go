@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 	"unicode"
 
 	"github.com/tiktoken-go/tokenizer"
@@ -31,6 +32,9 @@ func TestO200kBase(t *testing.T) {
 		{text: "hello   world", ids: []uint{24912, 256, 2375}},
 		{text: "supercalifragilistic", ids: []uint{17789, 5842, 366, 17764, 311, 6207}},
 		{text: "We know what we are, but know not what we may be.", ids: []uint{2167, 1761, 1412, 581, 553, 11, 889, 1761, 625, 1412, 581, 1340, 413, 13}},
+		{text: "a\n  \nb", ids: []uint{64, 31835, 65}},
+		{text: "\x7f", ids: []uint{221}},
+		{text: "a\x7fb", ids: []uint{64, 221, 65}},
 	}
 
 	runTests(t, tok, tests)
@@ -49,6 +53,9 @@ func TestCl100kBase(t *testing.T) {
 		{text: "hello   world", ids: []uint{15339, 256, 1917}},
 		{text: "supercalifragilistic", ids: []uint{13066, 3035, 278, 333, 4193, 321, 4633}},
 		{text: "We know what we are, but know not what we may be.", ids: []uint{1687, 1440, 1148, 584, 527, 11, 719, 1440, 539, 1148, 584, 1253, 387, 13}},
+		{text: "a\n  \nb", ids: []uint{64, 14211, 65}},
+		{text: "\x7f", ids: []uint{221}},
+		{text: "a\x7fb", ids: []uint{64, 221, 65}},
 	}
 
 	runTests(t, tok, tests)
@@ -66,6 +73,8 @@ func TestR50kBase(t *testing.T) {
 		{text: "hello   world", ids: []uint{31373, 220, 220, 995}},
 		{text: "supercalifragilistic", ids: []uint{16668, 9948, 361, 22562, 346, 2569}},
 		{text: "We know what we are, but know not what we may be.", ids: []uint{1135, 760, 644, 356, 389, 11, 475, 760, 407, 644, 356, 743, 307, 13}},
+		{text: "\x7f", ids: []uint{221}},
+		{text: "a\x7fb", ids: []uint{64, 221, 65}},
 	}
 
 	runTests(t, tok, tests)
@@ -83,6 +92,8 @@ func TestP50kBase(t *testing.T) {
 		{text: "hello   world", ids: []uint{31373, 50257, 995}},
 		{text: "supercalifragilistic", ids: []uint{16668, 9948, 361, 22562, 346, 2569}},
 		{text: "We know what we are, but know not what we may be.", ids: []uint{1135, 760, 644, 356, 389, 11, 475, 760, 407, 644, 356, 743, 307, 13}},
+		{text: "\x7f", ids: []uint{221}},
+		{text: "a\x7fb", ids: []uint{64, 221, 65}},
 	}
 
 	runTests(t, tok, tests)
@@ -104,6 +115,32 @@ func TestO200kBaseUnicodeMismatch(t *testing.T) {
 	}
 
 	runTests(t, tok, tests)
+}
+
+func TestWhitespaceRunWithLineBreaks(t *testing.T) {
+	input := strings.Repeat(" \n", 131072)
+	for _, encoding := range []tokenizer.Encoding{tokenizer.O200kBase, tokenizer.Cl100kBase} {
+		tok, err := tokenizer.Get(encoding)
+		if err != nil {
+			t.Fatalf("can't create tokenizer: %v", err)
+		}
+		done := make(chan int, 1)
+		go func() {
+			count, err := tok.Count(input)
+			if err != nil {
+				count = -1
+			}
+			done <- count
+		}()
+		select {
+		case count := <-done:
+			if count != 65536 {
+				t.Errorf("%s: count mismatch - want: %d got: %d", encoding, 65536, count)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("%s: counting %d bytes of whitespace took more than 5s", encoding, len(input))
+		}
+	}
 }
 
 func TestDecodeConcurrent(t *testing.T) {
